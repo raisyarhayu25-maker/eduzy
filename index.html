@@ -1,0 +1,138 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>EDUZY · Education Is Easy</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#1b2756;--blue:#2563eb;--bg:#f8fafc;--ink:#1e293b;--mut:#64748b;--line:#e2e8f0;--soft:#eef4ff}
+*{box-sizing:border-box}body{margin:0;font:14px Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+h1{font-size:26px;margin:0 0 14px;color:var(--ink)}h2{font-size:16px;margin:0 0 12px;color:var(--navy)}p{color:var(--mut);margin:0 0 16px}
+header{height:67px;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 26px;position:sticky;top:0;z-index:5}
+header b{font-size:20px;display:block}header small{font-size:11px}
+.pill{background:#2d3a6e;padding:7px 10px;border-radius:8px;font-weight:600;font-size:12px}
+.hr{display:flex;gap:16px;align-items:center}.hr button{background:none;border:0;color:#fff;cursor:pointer;font-size:20px}
+#shell{display:flex;min-height:calc(100vh - 67px)}
+nav{width:193px;background:#fff;border-right:1px solid var(--line);padding:24px 13px;display:flex;flex-direction:column;gap:6px}
+nav a{display:flex;gap:12px;align-items:center;padding:11px 14px;border-radius:8px;color:var(--mut);cursor:pointer;font-weight:500}
+nav a.on{background:var(--soft);color:var(--blue);font-weight:600}
+main{flex:1;padding:34px;max-width:1000px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));margin-bottom:18px}
+.stats{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:18px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px}
+.stat b{font-size:26px;color:var(--blue);display:block;margin-bottom:10px}.stat span{font-size:12px;color:var(--mut)}
+.info{background:var(--soft);border:1px solid #dbe7ff;border-radius:12px;padding:18px;margin-top:18px}.info b{display:block;margin-bottom:6px}.info span{color:var(--mut);font-size:13px}
+.btn{display:block;width:100%;padding:12px;border-radius:8px;border:1px solid var(--blue);background:var(--blue);color:#fff;font:600 14px Inter;cursor:pointer;text-align:center;margin-bottom:10px}
+.btn.o{background:#fff;color:var(--blue);border-color:#c7d7fb}.btn.d{background:#fff;color:#dc2626;border-color:#fecaca}
+.row{display:flex;gap:16px;margin-bottom:18px}.row>*{flex:1}
+label{display:block;font-weight:600;font-size:12px;margin:14px 0 6px}
+input,select,textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font:14px Inter;color:var(--ink)}
+.tag{font-size:12px;font-weight:600;color:var(--blue);display:block;margin-bottom:8px}.tag.r{color:#dc2626}.tag.g{color:#16a34a}.tag.y{color:#d97706}
+.card h3{margin:0 0 8px;font-size:15px;color:var(--navy)}.card small{display:block;color:var(--mut);margin:4px 0}
+.err{color:#dc2626;font-size:13px;margin:10px 0}.ok{background:#ecfdf5;border-color:#a7f3d0}
+.big{font-size:64px;font-weight:700;color:var(--blue)}.tabs{display:flex;gap:8px;margin-bottom:16px}.tabs .btn{margin:0}
+.login{display:flex;align-items:center;justify-content:space-around;gap:40px;padding:60px 100px;min-height:calc(100vh - 67px)}
+.login h1{font-size:40px;line-height:1.2;color:var(--navy)}.login .card{width:400px;max-width:100%}
+#bn{display:none}.hr svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:2}
+@media(max-width:800px){
+ nav{display:none}.dsk{display:none}header{padding:0 20px;height:62px}main{padding:22px 18px 100px}h1{font-size:24px}
+ .row{flex-direction:column;gap:0}.stats{grid-template-columns:repeat(3,1fr);gap:10px}.stat b{font-size:22px}
+ .login{flex-direction:column;align-items:stretch;padding:30px 18px;gap:20px}.login h1{font-size:30px}
+ #bn{display:flex;position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);padding:8px;gap:6px;z-index:6}
+ #bn a{flex:1;text-align:center;padding:9px 4px;border-radius:10px;font-size:12px;font-weight:600;color:var(--mut);cursor:pointer}
+ #bn a.on{background:var(--soft);color:var(--blue)}
+}</style></head><body><div id="app"></div>
+<script>
+const $=s=>document.querySelector(s),A=document.getElementById('app');let U=null,PAGE='';
+const MON=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+const fd=s=>{if(!s)return'—';const d=new Date(s);return `${String(d.getDate()).padStart(2,'0')} ${MON[d.getMonth()]} ${d.getFullYear()}`};
+const ft=s=>fd(s)+' · '+new Date(s).toTimeString().slice(0,5).replace(':','.');
+const R={admin:'Admin',guru:'Guru',siswa:'Siswa'},esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function api(u,o={}){const[p,qs]=u.split('?');const r=await fetch('api.php?r='+encodeURIComponent(p)+(qs?'&'+qs:''),{method:o.method||'GET',headers:o.body&&!(o.body instanceof FormData)?{'Content-Type':'application/json'}:{},body:o.body instanceof FormData||!o.body?o.body:JSON.stringify(o.body)});
+ const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Terjadi kesalahan');return j}
+const MENU={admin:[['home','Beranda','⌂'],['akun','Kelola akun','👥'],['mapel','Mata Pelajaran','▤'],['profil','Profil Saya','👤']],
+ guru:[['home','Beranda','⌂'],['tugas','Tugas','▤'],['masuk','Pengumpulan','⇪'],['rekap','Rekap','☰'],['mapel','Mata Pelajaran','▤'],['profil','Profil Saya','👤']],
+ siswa:[['home','Beranda','⌂'],['tugas','Tugas','▤'],['riwayat','Riwayat','↺'],['mapel','Mata Pelajaran','▤'],['profil','Profil Saya','👤']]};
+const MOB={admin:['home','akun','profil'],guru:['home','tugas','masuk','rekap'],siswa:['home','tugas','riwayat']};
+function go(p){location.hash=p}
+window.onhashchange=route;
+async function boot(){U=await api('/me');route()}
+function shell(body,cur){
+ const m=MENU[U.role];
+ A.innerHTML=`<header><div><b>EDUZY</b><small>Education Is Easy</small></div><div class="hr"><span class="pill"><span class="dsk">${esc(U.name)} · </span>${R[U.role]}</span><button onclick="out()" title="Keluar"><svg viewBox="0 0 24 24"><path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9"/></svg></button></div></header>
+ <div id="shell"><nav>${m.map(x=>`<a class="${x[0]==cur?'on':''}" onclick="go('${x[0]}')"><span>${x[2]}</span>${x[1]}</a>`).join('')}</nav><main>${body}</main></div>
+ <div id="bn">${MOB[U.role].map(k=>{const x=m.find(y=>y[0]==k);return `<a class="${k==cur?'on':''}" onclick="go('${k}')"><div style="font-size:18px">${x[2]}</div>${x[1].replace('Kelola akun','Akun')}</a>`}).join('')}</div>`}
+async function out(){await api('/logout',{method:'POST'});U=null;location.hash='';route()}
+function login(){A.innerHTML=`<header><div><b>EDUZY</b><small>Education Is Easy</small></div></header><div class="login"><div><h1>Tugas tertata.<br>Belajar lebih mudah.</h1><p style="max-width:380px;font-size:16px">Satu tempat untuk mengumpulkan tugas, memberi penilaian, dan melihat perkembangan belajar.</p></div>
+ <div><div class="card"><h2 style="font-size:18px">Selamat datang kembali</h2><p style="margin:0">Masuk dengan akun dari Admin sekolah.</p>
+ <label>Username</label><input id="u" placeholder="Masukkan username"><label>Password</label><input id="p" type="password" placeholder="Masukkan password" onkeydown="event.key=='Enter'&&doLogin()">
+ <label style="margin-bottom:12px">Akses ditentukan otomatis sesuai akun Anda.</label><div id="e" class="err"></div><button class="btn" onclick="doLogin()">Masuk</button></div>
+ <p style="margin-top:18px;font-size:12px">Belum punya akun atau lupa password?<br>Hubungi Admin sekolah untuk bantuan akses.</p></div></div>`}
+async function doLogin(){try{U=await api('/login',{method:'POST',body:{username:$('#u').value,password:$('#p').value}});location.hash='home';route()}catch(e){$('#e').textContent=e.message}}
+async function route(){if(!U)return login();const[p,id]=(location.hash.slice(1)||'home').split('/');PAGE=p;
+ try{const f=V[U.role+'_'+p]||V[p]||V.home;await f(id)}catch(e){shell(`<div class="err">${esc(e.message)}</div>`,p)}}
+const stat=(n,l)=>`<div class="card stat"><b>${n}</b><span>${l}</span></div>`;
+const done=(t,msg,to)=>shell(`<div class="card ok" style="text-align:center;padding:40px"><div style="font-size:40px">✓</div><h2>${t}</h2><p>${msg}</p><button class="btn" style="max-width:320px;margin:auto" onclick="go('${to}')">Lanjut</button></div>`,PAGE);
+const tagc=s=>/Dinilai|Sudah/.test(s)?'g':/Terlambat/.test(s)?'r':/diperbaiki/.test(s)?'y':'';
+const V={
+async home(){const s=await api('/stats');
+ if(U.role=='admin')return shell(`<h1>Dashboard Admin</h1><p>Ringkasan akun pengguna EDUZY.</p><div class="stats">${stat(s.total,'Total akun')+stat(s.guru,'Akun guru')+stat(s.siswa,'Akun siswa')+stat(s.admin,'Akun admin')}</div>
+  <div class="card"><h2>Aktivitas Terbaru</h2>${s.recent.map(r=>`<small>Akun ${esc(r.name)} dibuat sebagai ${R[r.role]} · ${fd(r.created)}</small>`).join('')}</div><button class="btn" style="margin-top:18px" onclick="go('akun')">Kelola akun pengguna</button>`,'home');
+ if(U.role=='guru')return shell(`<h1>Dashboard Guru</h1><p>Ringkasan tugas dan penilaian.</p><div class="stats">${stat(s.tasks,'Tugas dibuat')+stat(s.masuk,'Pengumpulan masuk')+stat(s.belum,'Belum dinilai')+stat(s.sudah,'Sudah dinilai')}</div>
+  <button class="btn" onclick="go('buat')">+ Buat Tugas</button><button class="btn o" onclick="go('masuk')">Lihat pengumpulan siswa</button>`,'home');
+ shell(`<h1>Halo, ${esc(U.name.split(' ')[0].slice(0,5))}</h1><p>Ada tugas yang perlu kamu kumpulkan minggu ini.</p><div class="stats">${stat(s.belum,'Belum dikumpulkan')+stat(s.sudah,'Sudah dikumpulkan')+stat(s.telat,'Terlambat')}</div>
+  <div class="card"><h2>Tugas Terbaru</h2>${s.latest.map(t=>`<div style="margin-bottom:12px"><b style="font-weight:500">${esc(t.title)}</b><small>Deadline ${fd(t.deadline)}</small></div>`).join('')}</div>
+  <button class="btn" style="margin-top:18px" onclick="go('tugas')">Lihat Daftar Tugas</button><div class="info"><b>Belajar lebih teratur</b><span>Lihat instruksi dan batas waktu sebelum mengumpulkan tugas.</span></div>`,'home')},
+async akun(){const l=await api('/users?q='+encodeURIComponent(window._q||''));
+ shell(`<h1>Kelola Akun</h1><p>Tambah dan kelola akun Admin, Guru, dan Siswa.</p><label>Cari akun</label><input id="q" value="${esc(window._q||'')}" placeholder="Cari nama atau username" onchange="window._q=this.value;route()">
+ <div class="row" style="margin-top:16px"><button class="btn" onclick="go('addguru')">+ Tambah Guru</button><button class="btn" onclick="go('addsiswa')">+ Tambah Siswa</button><button class="btn o" onclick="go('import')">Impor Akun</button></div>
+ <div class="grid">${l.map(u=>`<div class="card"><h3>${esc(u.name)}</h3><small>${R[u.role]} · ${esc(u.username)}${u.active?'':' · <b style="color:#dc2626">Nonaktif</b>'}</small><small>Dibuat ${fd(u.created)}</small><button class="btn o" style="margin-top:12px" onclick="go('edit/${u.id}')">Detail / Edit</button></div>`).join('')}</div>
+ <div class="info"><b>Kelola akses melalui Detail / Edit</b><span>Perbarui data, reset password, atau nonaktifkan akun tanpa menghapus riwayat tugas dan nilai.</span></div>`,'akun')},
+async addguru(){addForm('guru')},async addsiswa(){addForm('siswa')},
+async edit(id){const u=await api('/users/'+id);window._u=u;shell(`<h1>Detail dan Edit Akun</h1><div class="row"><div class="card"><label style="margin-top:0">Nama lengkap</label><input id="n" value="${esc(u.name)}"><label>Username</label><input id="un" value="${esc(u.username)}">
+ <label>Peran</label><input value="${R[u.role]}" disabled>${u.role=='siswa'?`<label>Kelas</label><input id="k" value="${esc(u.kelas)}">`:''}<label>Status akun</label><select id="a"><option value="1" ${u.active?'selected':''}>Aktif</option><option value="0" ${u.active?'':'selected'}>Nonaktif</option></select>
+ <div class="err" id="e"></div><small>Dibuat pada ${fd(u.created)}</small><button class="btn" style="margin-top:14px" onclick="saveU(${id})">Simpan perubahan</button><button class="btn o" onclick="go('akun')">Batal</button></div>
+ <div class="card"><h2>Keamanan akun</h2><button class="btn o" onclick="resetPw(${id})">Reset password</button><p>Nonaktifkan akses tanpa menghapus riwayat tugas, pengumpulan, dan nilai.</p><button class="btn d" onclick="deact(${id})">Nonaktifkan akun</button><div id="pw"></div></div></div>`,'akun')},
+async import(){shell(`<h1>Impor Akun Massal</h1><p>Unggah berkas CSV dengan kolom: nama, kelas, username.</p><div class="card"><input type="file" id="f" accept=".csv" onchange="impPrev()"><div id="r"></div></div>`,'akun')},
+async mapel(){const t=await api(U.role=='admin'?'/users?q=':'/tasks');
+ if(U.role=='admin')return shell(`<h1>Mata Pelajaran</h1><p>Mata pelajaran yang diampu guru.</p><div class="grid">${t.filter(x=>x.role=='guru').map(x=>`<div class="card"><h3>${esc(x.subject)}</h3><small>${esc(x.name)}</small></div>`).join('')}</div>`,'mapel');
+ shell(`<h1>Mata Pelajaran</h1><p>Mata pelajaran dan tugas.</p>${t.map(x=>`<div class="card" style="margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:10px"><div><b>${esc(x.subject)}</b><small>${esc(x.title)}</small><small>Deadline ${fd(x.deadline)}</small></div><a style="color:var(--blue);font-weight:600;cursor:pointer" onclick="go('${U.role=='guru'?'tugasd':'detail'}/${x.id}')">Detail</a></div>`).join('')}`,'mapel')},
+async profil(){shell(`<h1>Profil Saya</h1><p>Informasi akun yang sedang masuk.</p><div class="card"><h2 style="font-size:20px">${esc(U.name)}</h2><span class="tag">${R[U.role]} · Aktif</span><label>Username</label>${esc(U.username)}<label>Peran</label>${R[U.role]}${U.subject?`<label>Mata pelajaran</label>${esc(U.subject)}`:''}${U.kelas?`<label>Kelas</label>${esc(U.kelas)}`:''}<label>Akun dibuat</label>${fd(U.created)}
+ <label>Ganti password</label><input id="np" type="password" placeholder="Password baru"><button class="btn o" style="margin-top:10px" onclick="chPw()">Simpan password</button><button class="btn d" onclick="out()">Keluar dari akun</button></div>`,'profil')},
+async tugas(){const t=await api('/tasks');const g=U.role=='guru';
+ shell(`<h1>${g?'Kelola Tugas':'Daftar Tugas'}</h1><p>${g?'Buat, ubah, dan terbitkan tugas.':'Semua tugas dari guru.'}</p>${g?'<button class="btn" style="max-width:220px" onclick="go(\'buat\')">+ Buat Tugas</button><h2>Daftar tugas yang dibuat</h2>':`<input placeholder="Cari tugas" oninput="document.querySelectorAll('.tk').forEach(c=>c.style.display=c.textContent.toLowerCase().includes(this.value.toLowerCase())?'':'none')"><h2 style="margin-top:16px">${t.length} Tugas</h2>`}
+ <div class="grid">${t.map(x=>`<div class="card tk"><span class="tag ${tagc(x.status)}">${g?'Diterbitkan':x.status}</span><h3>${esc(x.title)}</h3><small>${g?'':esc(x.teacher.replace('Pak ','Pak ').split(' ').slice(0,2).join(' '))+' · '}Deadline ${fd(x.deadline)}</small>${g?`<small>Format ${esc(x.formats)}</small>`:''}<button class="btn o" style="margin-top:12px" onclick="go('${g?'tugasd':'detail'}/${x.id}')">Lihat Detail</button></div>`).join('')}</div>`,'tugas')},
+async buat(){shell(`<h1>Buat Tugas</h1><div class="card"><label style="margin-top:0">Judul Tugas</label><input id="t" placeholder="Latihan HTML Dasar"><label>Deadline</label><input id="d" type="date"><label>Format pengumpulan</label><input id="f" value=".pdf, .zip"><label>Instruksi</label><textarea id="i" rows="3"></textarea><div class="info"><b>Sebelum menerbitkan</b><span>Pastikan judul, deadline, dan format pengumpulan sudah sesuai.</span></div><div class="err" id="e"></div>
+ <button class="btn" style="margin-top:14px" onclick="pub()">Terbitkan Tugas</button><button class="btn o" onclick="go('tugas')">Batal</button></div>`,'tugas')},
+async tugasd(id){const t=(await api('/tasks')).find(x=>x.id==id),s=(await api('/subs')).filter(x=>x.task_id==id);
+ shell(`<h1>Detail Tugas</h1><div class="card"><h2>${esc(t.title)}</h2><span class="tag">Diterbitkan</span><label>Deadline</label>${ft(t.deadline)}<label>Format</label>${esc(t.formats)}<label>Instruksi</label>${esc(t.instruction)}</div><h2 style="margin-top:20px">Pengumpulan (${s.length})</h2>${subCards(s)}<button class="btn o" onclick="go('tugas')">Kembali</button>`,'tugas')},
+async detail(id){const t=(await api('/tasks')).find(x=>x.id==id),s=t.sub;
+ shell(`<h1>Detail Tugas</h1><div class="card"><h2>${esc(t.title)}</h2><span class="tag ${tagc(t.status)}">${t.status}</span><label>Deadline</label>${ft(t.deadline)}<label>Guru</label>${esc(t.teacher)}<div class="row"><div><label>Format File</label>${esc(t.formats)}</div><div><label>Ukuran Maksimal</label>20 MB</div></div><label>Instruksi</label>${esc(t.instruction)}
+ ${!s?`<button class="btn" style="margin-top:18px" onclick="go('kirim/${id}')">Kumpulkan Tugas</button>`:s.followup=='revisi'?`<button class="btn" style="margin-top:18px" onclick="go('kirim/${id}')">Kirim revisi</button>`:`<button class="btn" style="margin-top:18px" onclick="go('hasil/${id}')">Lihat hasil</button>`}<button class="btn o" onclick="go('tugas')">Kembali</button></div>`,'tugas')},
+async kirim(id){window._tid=id;shell(`<h1>Pengumpulan Tugas</h1><div class="tabs"><button class="btn" id="t1" onclick="tab(1)">Unggah Berkas</button><button class="btn o" id="t2" onclick="tab(2)">Kirim URL</button></div><div class="card"><div id="b1"><h2>Unggah berkas tugas</h2><p>Pilih file dari perangkat kamu. Maksimal 20 MB.</p><input type="file" id="fl"></div><div id="b2" style="display:none"><h2>Kirim URL</h2><input id="ul" placeholder="https://github.com/..."></div><div class="err" id="e"></div><button class="btn" style="margin-top:14px" onclick="send()">Kirim tugas</button><button class="btn o" onclick="go('detail/${id}')">Batal</button></div>`,'tugas')},
+async riwayat(){const s=await api('/subs');shell(`<h1>Riwayat Pengumpulan</h1><p>Semua tugas yang pernah kamu kirim.</p><div class="grid">${s.map(x=>{const st=x.score==null?'Sudah Dikumpulkan':x.followup=='revisi'?'Perlu diperbaiki':'Dinilai';return `<div class="card"><span class="tag ${tagc(st)}">${st}</span><h3>${esc(x.title)}</h3><small>${esc(x.teacher)} · ${fd(x.submitted)}</small><small>Nilai</small><b style="font-size:22px;color:var(--blue)">${x.score??'—'}</b><small>${esc(x.comment||'Belum dinilai')}</small><button class="btn o" style="margin-top:10px" onclick="go('${x.followup=='revisi'?'kirim':'hasil'}/${x.task_id}')">${x.followup=='revisi'?'Kirim revisi':'Lihat detail'}</button></div>`}).join('')}</div>`,'riwayat')},
+async hasil(id){const x=(await api('/subs')).find(s=>s.task_id==id);if(x.score==null)return shell(`<h1>Menunggu Penilaian</h1><div class="card"><p>Tugas sudah dikumpulkan dan belum dinilai.</p><button class="btn o" onclick="go('riwayat')">Kembali ke riwayat</button></div>`,'riwayat');
+ shell(`<h1>Hasil Penilaian</h1><p>Tugasmu sudah dinilai oleh ${esc(x.teacher)}.</p><div class="row"><div class="card"><small>NILAI AKHIR</small><div class="big">${x.score}</div><small>dari 100</small><span class="tag g">Dinilai · ${x.followup=='revisi'?'Perlu revisi':'Selesai'}</span><small>${fd(x.submitted)} · Tugas dikumpulkan</small><small>${fd(x.graded_at)} · Nilai dan komentar diterbitkan</small></div>
+ <div class="card"><h2>${esc(x.title)}</h2><small>${esc(x.teacher)} · ${esc(x.subject)}</small><label>Komentar guru</label>${esc(x.comment)}<label>Dikumpulkan</label>${ft(x.submitted)}<label>Berkas</label>${x.file?`<a href="files.php?f=${encodeURIComponent(x.file)}">${esc(x.file.replace(/^[a-f0-9]{6}-/,''))}</a>`:esc(x.url)}<button class="btn o" style="margin-top:16px" onclick="go('riwayat')">Kembali ke riwayat</button></div></div>`,'riwayat')},
+async masuk(){window._subs=await api('/subs');const s=window._subs;shell(`<h1>Pengumpulan Siswa</h1><p>Kelola berkas masuk dan penilaian siswa.</p><div class="stats">${stat(s.length,'Pengumpulan masuk')+stat(s.filter(x=>x.score==null).length,'Belum dinilai')+stat(s.filter(x=>x.score!=null).length,'Sudah dinilai')}</div>
+ <input placeholder="Cari nama siswa atau tugas" oninput="document.querySelectorAll('.tk').forEach(c=>c.style.display=c.textContent.toLowerCase().includes(this.value.toLowerCase())?'':'none')" style="margin-bottom:16px">${subCards(s)}<small>Menampilkan ${s.length} pengumpulan · Urutan dari yang terbaru</small>`,'masuk')},
+async nilai(id){const x=(await api('/subs')).find(s=>s.id==id);shell(`<h1>Penilaian Tugas</h1><div class="row"><div class="card"><h2>${esc(x.title)}</h2><label>Siswa</label>${esc(x.student)} · ${esc(x.kelas)}<label>Dikumpulkan</label>${ft(x.submitted)}<label>Berkas jawaban</label>${x.file?`<a href="files.php?f=${encodeURIComponent(x.file)}">${esc(x.file.replace(/^[a-f0-9]{6}-/,''))}</a>`:`<a href="${esc(x.url)}" target="_blank">${esc(x.url)}</a>`}</div>
+ <div class="card"><label style="margin-top:0">Nilai (0–100)</label><input id="s" type="number" min="0" max="100" value="${x.score??''}"><label>Komentar untuk siswa</label><textarea id="c" rows="3">${esc(x.comment||'')}</textarea><label>Tindak lanjut</label><select id="fu"><option value="selesai">Selesai · Tanpa revisi</option><option value="revisi" ${x.followup=='revisi'?'selected':''}>Perlu revisi</option></select>
+ <small>Nilai dan komentar akan tampil pada akun siswa setelah diterbitkan.</small><div class="err" id="e"></div><button class="btn" onclick="grade(${id})">Terbitkan nilai</button><button class="btn o" onclick="go('masuk')">Batal</button></div></div>`,'masuk')},
+async rekap(){const s=await api('/subs');shell(`<h1>Rekap Nilai</h1><p>Ringkasan penilaian seluruh tugas.</p><input placeholder="Cari nama siswa" oninput="document.querySelectorAll('.tk').forEach(c=>c.style.display=c.textContent.toLowerCase().includes(this.value.toLowerCase())?'':'none')" style="margin-bottom:16px"><h2>Rekap penilaian kelas</h2><div class="grid">${s.map(x=>`<div class="card tk"><h3>${esc(x.student)}</h3><small>${esc(x.title)}</small><b style="font-size:26px;color:var(--blue)">${x.score??'—'}</b><small>${x.score==null?'Belum dinilai':'Dinilai'} · ${fd(x.submitted)}</small><small>${esc(x.comment||'')}</small></div>`).join('')}</div>`,'rekap')}};
+const subCards=s=>`<div class="grid">${s.map(x=>`<div class="card tk"><h3>${esc(x.title)}</h3><small>${esc(x.student)} · ${fd(x.submitted)}</small><span class="tag ${x.score==null?'y':'g'}">${x.score==null?'Belum dinilai':'Dinilai · '+x.score}</span><button class="btn o" onclick="go('nilai/${x.id}')">${x.score==null?'Periksa':'Lihat nilai'}</button></div>`).join('')||'<p>Belum ada pengumpulan.</p>'}</div>`;
+function addForm(r){const g=r=='guru';shell(`<h1>Tambah Akun ${g?'Guru':'Siswa'}</h1><div class="row"><div class="card"><p>Kolom bertanda * wajib diisi.</p><label>Nama lengkap *</label><input id="n"><label>Username *</label><input id="un">${g?`<div class="row" style="margin:0"><div><label>NIP / ID guru *</label><input id="nip"></div><div><label>Mata pelajaran *</label><input id="sj"></div></div>`:`<label>Kelas *</label><input id="k" placeholder="XI RPL 1">`}
+ <label>Password awal</label><small>Dibuat otomatis oleh sistem. Pengguna wajib mengganti password pada login pertama.</small><div class="err" id="e"></div><button class="btn" style="margin-top:14px" onclick="addU('${r}')">Simpan akun ${r}</button><button class="btn o" onclick="go('akun')">Batal</button></div>
+ <div class="info" style="margin:0"><b>Akses ${r}</b><span>${g?'Guru dapat membuat tugas, memeriksa pengumpulan, memberi nilai, dan melihat rekap kelas.':'Siswa dapat melihat tugas, mengirim pengumpulan, dan memantau nilai.'}</span></div></div>`,'akun')}
+const v=i=>document.getElementById(i)?.value;
+async function addU(r){try{const x=await api('/users',{method:'POST',body:{role:r,name:v('n'),username:v('un'),nip:v('nip'),subject:v('sj'),kelas:v('k')}});
+ shell(`<div class="card ok" style="text-align:center;padding:40px"><div style="font-size:40px">✓</div><h2>Akun berhasil dibuat</h2><p>Password awal: <b style="font-size:20px">${x.password}</b><br>Catat sekarang — password tidak ditampilkan lagi.</p><button class="btn" style="max-width:320px;margin:auto" onclick="go('akun')">Kembali ke kelola akun</button></div>`,'akun')}catch(e){$('#e').textContent=e.message}}
+async function saveU(id){try{await api('/users/'+id,{method:'PUT',body:{name:v('n'),username:v('un'),kelas:v('k'),active:v('a')}});go('akun')}catch(e){$('#e').textContent=e.message}}
+async function resetPw(id){if(!confirm('Reset password akun ini?'))return;const x=await api('/users/'+id+'/reset',{method:'POST'});$('#pw').innerHTML=`<div class="info"><b>Password berhasil direset</b><span>Password baru: <b>${x.password}</b></span></div>`}
+async function deact(id){if(!confirm('Nonaktifkan akun ini?'))return;await api('/users/'+id,{method:'PUT',body:{...window._u,active:0}});go('akun')}
+async function impPrev(commit){const f=new FormData();f.append('file',$('#f').files[0]);const x=await api('/users/import'+(commit?'?commit=1':''),{method:'POST',body:f});
+ $('#r').innerHTML=`<h2 style="margin-top:16px">${x.rows.filter(r=>r.valid).length} data valid · ${x.rows.filter(r=>!r.valid).length} perlu diperbaiki</h2>${x.rows.map(r=>`<div class="card" style="margin-bottom:8px"><b>${esc(r.name)}</b><small>Siswa · ${esc(r.kelas)}</small><span class="tag ${r.valid?'g':'r'}">${r.valid?'Valid':'Username sudah digunakan'}</span></div>`).join('')}${x.ok?(commit?'<div class="info"><b>Impor berhasil</b></div>':'<button class="btn" onclick="impPrev(1)">Impor sekarang</button>'):'<div class="err">Impor belum dapat dijalankan. Perbaiki data lalu unggah ulang berkas.</div>'}<button class="btn o" onclick="go('akun')">Kembali ke kelola akun</button>`}
+async function chPw(){if(!v('np'))return;await api('/password',{method:'POST',body:{password:v('np')}});alert('Password diperbarui.')}
+async function pub(){try{await api('/tasks',{method:'POST',body:{title:v('t'),deadline:v('d'),formats:v('f'),instruction:v('i')}});done('Tugas diterbitkan','Siswa kini dapat melihat dan mengumpulkan tugas ini.','tugas')}catch(e){$('#e').textContent=e.message}}
+let M=1;function tab(n){M=n;b1.style.display=n==1?'':'none';b2.style.display=n==2?'':'none';t1.className='btn'+(n==1?'':' o');t2.className='btn'+(n==2?'':' o')}
+async function send(){const f=new FormData();if(M==1&&fl.files[0])f.append('file',fl.files[0]);else f.append('url',v('ul')||'');try{await api('/tasks/'+window._tid+'/submit',{method:'POST',body:f});done('Tugas berhasil dikumpulkan','Pantau nilai dan komentar guru di Riwayat.','riwayat')}catch(e){$('#e').textContent=e.message}}
+async function grade(id){try{await api('/subs/'+id+'/grade',{method:'PUT',body:{score:v('s'),comment:v('c'),followup:v('fu')}});done('Nilai berhasil diterbitkan','Nilai dan komentar kini tampil pada akun siswa.','masuk')}catch(e){$('#e').textContent=e.message}}
+boot();
+</script></body></html>
